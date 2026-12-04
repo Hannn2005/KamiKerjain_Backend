@@ -1,0 +1,16 @@
+-- Seed Data Awal (Opsional)
+INSERT INTO public.users (id, username, email, password_hash, phone, role, status, category, cv_file_name, portfolio_text, description)
+VALUES
+  ('usr_admin', 'Administrator KamiKerjain', 'admin@kamikerjain.com', '$2a$10$CwTycUXWue0N6NicStjO.e5L4z9q3w8tG5M1n2O3p4Q5r6S7t8U9v', '081100000001', 'admin', 'approved', NULL, NULL, NULL, NULL),
+  ('usr_1', 'Ahmad Customer', 'customer@test.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '081234567890', 'customer', 'approved', NULL, NULL, NULL, NULL),
+  ('usr_2', 'Budi Freelancer', 'penyedia@test.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '081298765432', 'penyedia', 'approved', 'Teknologi & IT', 'CV_Budi_WebDeveloper.pdf', 'Fullstack Web Developer, berpengalaman 3 tahun mengerjakan website WordPress, React, dan Flutter.', 'Penyedia jasa website & IT serba bisa'),
+  ('usr_3', 'Siti Designer', 'penyedia2@test.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '081345678901', 'penyedia', 'approved', 'Desain & Multimedia', 'Portofolio_Siti_Desain.pdf', 'Desainer grafis profesional, mahir Figma, Adobe Illustrator, dan After Effects.', 'Desainer grafis & video profesional'),
+  ('usr_4', 'Hendra Servis & Cleaning', 'calon_mitra@test.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '085711223344', 'penyedia', 'pending', 'Jasa Rumah Tangga', 'Sertifikat_Keahlian_Hendra.pdf', 'Memiliki sertifikasi BNSP Teknisi Pembersihan & AC. Pengalaman 4 tahun menangani cleaning rumah tinggal dan apartemen.', 'Spesialis pembersihan rumah & servis peralatan rumah tangga')
+ON CONFLICT (email) DO NOTHING;
+
+INSERT INTO public.jasa (id, penyedia_id, penyedia_name, title, description, category, price, price_type, price_unit, options, location, rating, total_reviews, is_active)
+VALUES
+  ('jasa_1', 'usr_2', 'Budi Freelancer', 'Jasa Kerjain Tugas', 'Membantu mengerjakan tugas kuliah dan sekolah dengan cepat, rapi, dan bergaransi.', 'Tugas & Akademik', 50000, 'starting_from', '/ tugas', '[{"id":"opt_1_1","title":"Pengerjaan Kilat (< 12 Jam)","price":30000},{"id":"opt_1_2","title":"Cek Turnitin & Parafrase Anti Plagiasi","price":25000},{"id":"opt_1_3","title":"Revisi Tanpa Batas (Maks 7 Hari)","price":20000}]'::jsonb, 'Online', 4.80, 12, TRUE),
+  ('jasa_2', 'usr_3', 'Siti Designer', 'Jasa Desain Logo', 'Pembuatan logo profesional, modern, dan berkarakter untuk bisnis dan komunitas.', 'Desain & Multimedia', 150000, 'starting_from', '/ konsep dasar', '[{"id":"opt_2_1","title":"Master File Lengkap (AI, EPS, SVG, PNG High Res)","price":50000},{"id":"opt_2_2","title":"Brand Guidelines Mini + Mockup 3D","price":75000},{"id":"opt_2_3","title":"Desain Kartu Nama & Kop Surat","price":60000}]'::jsonb, 'Jakarta', 4.90, 24, TRUE),
+  ('jasa_4', 'usr_2', 'Budi Freelancer', 'Jasa Buat Website', 'Pembuatan website profesional (Landing page, Company Profile, Toko Online) responsif mobile.', 'Teknologi & IT', 1500000, 'starting_from', '/ paket dasar (1-3 hal)', '[{"id":"opt_4_1","title":"Tambah 1 Halaman Web Tambahan","price":150000},{"id":"opt_4_2","title":"Integrasi Payment Gateway (Midtrans/Xendit)","price":350000}]'::jsonb, 'Surabaya', 5.00, 5, TRUE)
+ON CONFLICT (id) DO NOTHING;
