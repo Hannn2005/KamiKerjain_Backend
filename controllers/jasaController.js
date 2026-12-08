@@ -47,7 +47,9 @@ export async function getAllJasa(req, res, next) {
 
     if (includeInactive !== 'true') {
       conditions.push('is_active = TRUE');
+      conditions.push('penyedia_id NOT IN (SELECT id FROM public.users WHERE is_active = FALSE)');
     }
+
     if (category && category !== 'Semua') {
       params.push(category);
       conditions.push(`category = $${params.length}`);
