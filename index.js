@@ -9,6 +9,8 @@ import { notFoundHandler, errorHandler } from './middlewares/errorMiddleware.js'
 
 const app = express()
 
+app.set('trust proxy', 1);
+
 app.use(cors({
   origin: env.clientOrigin,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
