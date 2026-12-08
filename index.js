@@ -1,17 +1,35 @@
 import express from 'express'
-import dotenv from 'dotenv'
-import JasaRouter from "./routers/jasa.router.js"
-
-dotenv.config()
+import cors from 'cors'
+import { env } from './configs/env.js'
+import { connectDB } from './configs/db.js'
+import { connectRedis } from './configs/redis.js'
+import { createSessionMiddleware } from './configs/session.js'
+import router from './routers/index.js'
+import { notFoundHandler, errorHandler } from './middlewares/errorMiddleware.js'
 
 const app = express()
-const PORT = process.env.PORT || 5000;
+
+app.use(cors({
+  origin: env.clientOrigin,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  credentials: true,
+}))
 
 app.use(express.json())
 
-app.use("/api/jasa",JasaRouter)
+async function start() {
+  await connectDB()
+  await connectRedis()          
+  app.use(createSessionMiddleware())
+  app.use('/api', router)       
+  app.use(notFoundHandler)
+  app.use(errorHandler)
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+  app.listen(env.port, () =>
+    console.log(`[SERVER] Server running on http://localhost:${env.port}`))
+}
 
+start().catch((err) => {
+  console.error('[STARTUP ERROR]', err)
+  process.exit(1)
+})
