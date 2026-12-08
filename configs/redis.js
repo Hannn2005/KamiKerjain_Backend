@@ -18,11 +18,11 @@ redisClient.on('error', (err) => {
 });
 
 redisClient.on('connect', () => {
-  console.log('[Redis] connecting to redis');
+  console.log('[REDIS] connecting to redis...');
 });
 
 redisClient.on('ready', () => {
-  console.log('[Redis] Redis ready');
+  console.log('[REDIS] cello bilang REDIS nya udah READY');
 });
 
 export async function connectRedis() {
