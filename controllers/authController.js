@@ -13,6 +13,7 @@ function sanitizeUser(row) {
     phone: safe.phone,
     role: safe.role,
     status: safe.status,
+    isActive: safe.is_active !== false, 
     profileImage: safe.profile_image,
     address: safe.address,
     description: safe.description,
@@ -143,6 +144,13 @@ export async function login(req, res, next) {
         message: 'Email atau password salah.',
       });
     }
+
+    if (user.is_active === false) {
+  return res.status(403).json({
+    success: false,
+    message: 'Akun Anda dinonaktifkan oleh admin. Hubungi admin untuk informasi lebih lanjut.',
+  });
+}
 
     req.session.userId = user.id;
     req.session.userRole = user.role;
@@ -378,6 +386,41 @@ export async function deleteUser(req, res, next) {
     await query('DELETE FROM public.users WHERE id = $1', [id]);
 
     return res.json({ success: true, message: 'User berhasil dihapus.' });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function setUserActive(req, res, next) {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+
+    if (typeof isActive !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'isActive harus true atau false.' });
+    }
+    if (id === req.session.userId) {
+      return res.status(400).json({ success: false, message: 'Tidak dapat menonaktifkan akun sendiri.' });
+    }
+
+    const { rows: found } = await query('SELECT id, role FROM public.users WHERE id = $1 LIMIT 1', [id]);
+    if (!found[0]) {
+      return res.status(404).json({ success: false, message: 'User tidak ditemukan.' });
+    }
+    if (found[0].role === 'admin') {
+      return res.status(400).json({ success: false, message: 'Akun admin tidak dapat dinonaktifkan.' });
+    }
+
+    const { rows } = await query(
+      'UPDATE public.users SET is_active = $1 WHERE id = $2 RETURNING *',
+      [isActive, id]
+    );
+
+    return res.json({
+      success: true,
+      message: isActive ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.',
+      data: sanitizeUser(rows[0]),
+    });
   } catch (err) {
     return next(err);
   }
