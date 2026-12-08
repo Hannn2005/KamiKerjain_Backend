@@ -19,7 +19,7 @@ export async function connectDB() {
   const client = await pool.connect();
   try {
     await client.query('SELECT NOW()');
-    console.log('[PostgreSQL] Direct connection berhasil terhubung.');
+    console.log('[SUPABASE] ha DB dah connect lek');
   } finally {
     client.release();
   }
