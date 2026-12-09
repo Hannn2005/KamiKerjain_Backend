@@ -1,4 +1,5 @@
 import { query, withTransaction } from '../configs/db.js';
+import { createNotification } from './notificationController.js';
 
 function mapBooking(row) {
   if (!row) return null;
@@ -86,6 +87,14 @@ export async function createBooking(req, res, next) {
         notes || null,
       ]
     );
+
+     await createNotification({
+      userId: jasa.penyedia_id,
+      title: 'Pesanan Baru',
+      message: `${customer.username} memesan jasa "${jasa.title}".`,
+      type: 'booking',
+      referenceId: newId,
+    });
 
     return res.status(201).json({
       success: true,

@@ -1,4 +1,5 @@
 import { query } from '../configs/db.js';
+import {randomUUID} from "node:crypto";
 
 function mapNotification(row) {
   return {
@@ -11,6 +12,19 @@ function mapNotification(row) {
     isRead: Boolean(row.is_read),
     createdAt: row.created_at,
   };
+}
+
+export async function createNotification({ userId, title, message, type = 'system', referenceId = null }) {
+  try {
+    await query(
+      `INSERT INTO public.notifications (id, user_id, title, message, type, reference_id)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [randomUUID(), userId, title, message, type, referenceId]
+    );
+  } catch (err) {
+    // jangan sampai gagal notifikasi menggagalkan booking/chat
+    console.error('Gagal membuat notifikasi:', err.message);
+  }
 }
 
 export async function getNotifications(req, res, next) {
